@@ -1,0 +1,21 @@
+# =====================================================================
+# Profil produksi: SPRING_PROFILES_ACTIVE=prod
+# A05: konfigurasi development tidak boleh terbawa ke production.
+# =====================================================================
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+# Actuator di port management terpisah, hanya dijangkau dari jaringan internal (probe / Prometheus),
+# tidak diekspos lewat Ingress / Service publik.
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8085}
+
+logging:
+  level:
+    root: WARN
+    id.autochem.hacktiv8: INFO
+    SECURITY_AUDIT: INFO
