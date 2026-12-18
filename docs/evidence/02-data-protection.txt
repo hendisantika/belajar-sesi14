@@ -1,0 +1,21 @@
+# Evidence enkripsi kolom & masking (A02) - 2026-12-18 13:34 WIB
+
+## Request membuat vendor (ACCOUNTANT)
+{"name":"PT Kimia Jaya","npwp":"01.234.567.8-901.000","bankName":"BCA","bankAccount":"1234567890"}
+
+## Response API (masked)
+{"id":1,"name":"PT Kimia Jaya","npwpMasked":"**.***.***.*-***.000","bankName":"BCA","bankAccountMasked":"******7890","createdBy":"andi.accountant","createdAt":"2026-12-18T06:34:08.685386Z"}
+
+## Isi database (ciphertext AES-256-GCM, format v1:<keyId>:<base64(iv||ct+tag)>)
+     name      |                                npwp_enc                                |  npwp_blind_index   |                      bank_account_enc                      | bank_account_last4 
+---------------+------------------------------------------------------------------------+---------------------+------------------------------------------------------------+--------------------
+ PT Kimia Jaya | v1:k1:sen0VDQ5KNFZghuo7i3Lditd92H8DgHRCTL9IEHUewu7p83N0MxERoDIJ5COmrYL | 70c5300498fd3151... | v1:k1:FiaAm6rOQ3SCvGZp0mfdVMPzw6qjFLBCF9YzPbEbPfnb3gR7YBw= | 7890
+(1 row)
+
+## AUDITOR mencoba reveal rekening (reason valid)        -> 403
+## AUDITOR reveal dengan reason terlalu pendek ('cek')    -> 400
+##   Catatan review: validasi parameter MVC dieksekusi sebelum @PreAuthorize, sehingga user tanpa hak
+##   melihat pesan validasi (400) sebelum 403. Akses tetap ditolak; dicatat sebagai risiko residual LOW
+##   di docs/threat-model.md.
+## Log aplikasi saat vendor dibuat (tidak ada NPWP/rekening/token):
+INFO 54727 --- [nio-8084-exec-3] SECURITY_AUDIT                           : action=VENDOR_CREATE outcome=SUCCESS actor=andi.accountant company=1 target=VENDOR:1 ip=0:0:0:0:0:0:0:1

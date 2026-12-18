@@ -1,0 +1,52 @@
+# Evidence test keamanan (mvn test) - 2026-12-18 13:35 WIB
+# Testcontainers PostgreSQL postgres:19-alpine3.24, Flyway V1..V9, Spring Boot 4.2.1, Java 25
+
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.DataProtectionIT
+Tests run: 22, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.SecurityRetestIT
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.auth.LoginRateLimitFilterTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.crypto.DataMaskingTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.crypto.FieldEncryptorTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.finding.SecurityFindingTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.fx.ExchangeRateServiceTest
+Tests run: 19, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.fx.SafeUrlValidatorTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.journal.JournalTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in id.autochem.hacktiv8.appsec.logging.MaskingMessageConverterTest
+
+TOTAL: 72 tests, 0 failures, 0 errors
+
+## Skenario (DisplayName) di SecurityRetestIT & DataProtectionIT
+
+### DataProtectionIT
+[PASS] postedJournal_immutableAtDatabaseLevel
+[PASS] auditTrail_appendOnly
+[PASS] revealBankAccount_restrictedAndAudited
+[PASS] findingsRegister_rules
+[PASS] trialBalance_balancedAndScoped
+[PASS] segregationOfDuties_enforcedByDatabase
+[PASS] reportingRole_leastPrivilege
+[PASS] ssrf_internalTargetsRejected
+[PASS] vendor_encryptedAtRest_maskedInResponse
+
+### SecurityRetestIT
+[PASS] sqlInjection_sortParameter_rejected
+[PASS] resourceLimits_enforced
+[PASS] createJournal_alwaysDraft_noInternalFields
+[PASS] securityHeaders_present
+[PASS] legacyApiVersion_notAvailable
+[PASS] brokenAuthentication_invalidTokensRejected
+[PASS] bruteForce_accountLockedAfterFiveFailures
+[PASS] functionLevelAuthz_auditorCannotLockPeriod
+[PASS] cors_onlyAllowedOrigins
+[PASS] massAssignment_statusField_rejected
+[PASS] actuatorEnv_notExposed
+[PASS] bola_responseIndistinguishableFromMissing
+[PASS] admin_canLockPeriod_thenJournalRejected
+[PASS] inputValidation_rejected
+[PASS] login_uniformErrorMessage
+[PASS] segregationOfDuties_creatorCannotApprove
+[PASS] bola_journalOtherCompany_returns404
+[PASS] sqlInjection_filterIsBound
+[PASS] leastPrivilege_rolesEnforced
+[PASS] bola_searchScopedToCompany
+[PASS] errors_doNotLeakInternals
+[PASS] bola_accountOfOtherCompany_rejected

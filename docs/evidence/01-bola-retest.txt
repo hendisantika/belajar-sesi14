@@ -1,0 +1,48 @@
+# Evidence retest F-01 (BOLA) & kontrol akses - 2026-12-18 13:34 WIB
+# Aplikasi: accounting-appsec-service (lokal, PostgreSQL compose), token JWT andi.accountant (company_id=1)
+
+## 1. Jurnal milik sendiri (id=1, AUTOCHEM) -> 200
+$ curl -i -H "Authorization: Bearer <token andi>" http://localhost:8084/api/v1/journals/1
+HTTP/1.1 200 
+{"id":1,"journalNo":"JV-AC-2026-0001","journalDate":"2026-11-03","description":"Penjualan tunai bahan kimia","status":"POSTED","totalAmount":15000000.00,"createdBy":"andi.accountant","approvedBy":"sar
+
+## 2. Serangan BOLA: ganti ID ke jurnal PT Beta Niaga (id=4) -> 404, data tidak bocor
+$ curl -i -H "Authorization: Bearer <token andi>" http://localhost:8084/api/v1/journals/4
+HTTP/1.1 404 
+{"detail":"Jurnal tidak ditemukan","status":404,"title":"Not Found"}
+
+## 3. ID yang tidak ada -> respons identik (ID tidak bisa dienumerasi)
+$ curl -i -H "Authorization: Bearer <token andi>" http://localhost:8084/api/v1/journals/999999
+HTTP/1.1 404 
+{"detail":"Jurnal tidak ditemukan","status":404,"title":"Not Found"}
+
+## 4. Function level authz: AUDITOR mengunci periode -> 403
+$ curl -i -X POST -H "Authorization: Bearer <token budi.auditor>" http://localhost:8084/api/v1/periods/2026/12/lock
+HTTP/1.1 403 
+{"detail":"Anda tidak memiliki akses ke operasi ini","status":403,"title":"Forbidden"}
+
+## 5. SQL injection lewat sort -> 400
+$ curl -i "http://localhost:8084/api/v1/journals?sort=journal_date;DROP%20TABLE%20journal--"
+HTTP/1.1 400 
+{"detail":"Parameter sort tidak diizinkan. Pilihan: [totalAmount, status, journalDate, journalNo, createdAt]","status":400,"title":"Bad Request"}
+
+## 6. Mass assignment field status -> 400
+HTTP/1.1 400 
+{"detail":"Body request tidak valid atau berisi field yang tidak diizinkan","status":400,"title":"Bad Request"}
+
+## 7. Actuator env (F-03): tanpa token 401, token ADMIN 404
+GET /actuator/env tanpa token      -> 401
+GET /actuator/env token ADMIN      -> 404
+GET /actuator/heapdump token ADMIN -> 404
+
+## 8. SSRF: webhook ke metadata cloud -> 400
+HTTP/1.1 400 
+{"detail":"URL mengarah ke alamat internal yang diblokir","status":400,"title":"Bad Request"}
+
+## 9. Audit trail (tabel audit_event, append-only)
+      actor      |    action     | outcome | target_type | target_id |              detail               
+-----------------+---------------+---------+-------------+-----------+-----------------------------------
+ andi.accountant | BOLA_ATTEMPT  | DENIED  | JOURNAL     | 4         | akses jurnal perusahaan lain
+ budi.auditor    | ACCESS_DENIED | DENIED  | ENDPOINT    |           | POST /api/v1/periods/2026/12/lock
+(2 rows)
+
