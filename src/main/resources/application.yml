@@ -79,6 +79,7 @@ app:
   crypto:
     keys: ${APP_CRYPTO_KEYS:}
     active-key-id: ${APP_CRYPTO_ACTIVE_KEY_ID:k1}
+    blind-index-key: ${APP_CRYPTO_BLIND_INDEX_KEY:}
   fx:
     # A10: client hanya memilih kode sumber; URL tetap di konfigurasi server
     sources:

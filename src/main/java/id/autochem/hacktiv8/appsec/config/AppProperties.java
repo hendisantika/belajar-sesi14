@@ -51,11 +51,14 @@ public record AppProperties(
     /**
      * @param keys        "keyId:base64Key[,keyId:base64Key]" (AES-256). Lebih dari satu kunci = mendukung rotasi:
      *                    kunci lama tetap bisa decrypt, data baru memakai activeKeyId. Kosong -> kunci acak (dev saja)
-     * @param activeKeyId kunci yang dipakai untuk enkripsi baru
+     * @param activeKeyId   kunci yang dipakai untuk enkripsi baru
+     * @param blindIndexKey kunci HMAC (base64) untuk blind index pencarian exact match kolom terenkripsi;
+     *                      terpisah dari kunci enkripsi agar rotasi kunci AES tidak mengubah index
      */
     public record Crypto(
             @DefaultValue("") String keys,
-            @DefaultValue("k1") String activeKeyId) {
+            @DefaultValue("k1") String activeKeyId,
+            @DefaultValue("") String blindIndexKey) {
     }
 
     /**
