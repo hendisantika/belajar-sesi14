@@ -22,6 +22,9 @@
     <properties>
         <java.version>25</java.version>
         <springdoc.version>3.3.0</springdoc.version>
+        <spotbugs-plugin.version>4.10.5.0</spotbugs-plugin.version>
+        <findsecbugs.version>1.14.0</findsecbugs.version>
+        <dependency-check.version>13.1.0</dependency-check.version>
     </properties>
 
     <dependencies>
@@ -157,4 +160,77 @@
         </plugins>
     </build>
 
+    <profiles>
+        <!-- =============================================================
+             SAST : ./mvnw -Psecurity -DskipTests verify -Ddependency-check.skip=true
+                    SpotBugs + FindSecBugs (injection, crypto lemah, path traversal, ...)
+             SCA  : ./mvnw -Psecurity -DskipTests verify -Dspotbugs.skip=true
+                    OWASP Dependency-Check, build gagal jika ada CVE dengan CVSS >= 7 (HIGH)
+                    (set NVD_API_KEY agar unduh database NVD tidak lambat / kena rate limit)
+             ============================================================= -->
+        <profile>
+            <id>security</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.spotbugs</groupId>
+                        <artifactId>spotbugs-maven-plugin</artifactId>
+                        <version>${spotbugs-plugin.version}</version>
+                        <configuration>
+                            <effort>Max</effort>
+                            <threshold>Low</threshold>
+                            <failOnError>true</failOnError>
+                            <xmlOutput>true</xmlOutput>
+                            <sarifOutput>true</sarifOutput>
+                            <includeFilterFile>config/spotbugs-security-include.xml</includeFilterFile>
+                            <excludeFilterFile>config/spotbugs-security-exclude.xml</excludeFilterFile>
+                            <plugins>
+                                <plugin>
+                                    <groupId>com.h3xstream.findsecbugs</groupId>
+                                    <artifactId>findsecbugs-plugin</artifactId>
+                                    <version>${findsecbugs.version}</version>
+                                </plugin>
+                            </plugins>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>${dependency-check.version}</version>
+                        <configuration>
+                            <failBuildOnCVSS>7</failBuildOnCVSS>
+                            <formats>
+                                <format>HTML</format>
+                                <format>JSON</format>
+                                <format>SARIF</format>
+                            </formats>
+                            <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                            <suppressionFiles>
+                                <suppressionFile>config/dependency-check-suppressions.xml</suppressionFile>
+                            </suppressionFiles>
+                            <ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
+                            <assemblyAnalyzerEnabled>false</assemblyAnalyzerEnabled>
+                            <nodeAnalyzerEnabled>false</nodeAnalyzerEnabled>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>check</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

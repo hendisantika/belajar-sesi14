@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Suppression CVE hanya untuk false positive yang sudah dianalisis. Setiap entri WAJIB punya:
+  alasan, tanggal kedaluwarsa (until), dan referensi ke findings register (mis. F-02).
+-->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+</suppressions>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Pengecualian SAST harus sempit, beralasan, dan tercatat di docs/findings-register.md.
+  Hasil triase scan awal (33 temuan FindSecBugs) ada di docs/evidence/03-sast-triage.md.
+-->
+<FindBugsFilter>
+    <!-- Informational: daftar endpoint (inventory attack surface), bukan kerentanan. Inventaris ada di threat model. -->
+    <Match>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+
+    <!--
+      F-07 (RETEST_OK): CRLF_INJECTION_LOGS dimitigasi TERPUSAT oleh MaskingMessageConverter (%maskedMsg di
+      logback-spring.xml) yang menetralkan CR/LF di setiap pesan log. FindSecBugs tidak melihat encoder logback,
+      sehingga tetap menandai setiap call site. Retest: MaskingMessageConverterTest.crlfNeutralized_logForgingPrevented.
+    -->
+    <Match>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+
+    <!--
+      F-08 (ACCEPTED_RISK, false positive): CSRF dimatikan karena API stateless dengan Bearer token di header
+      Authorization (tanpa cookie sesi), sehingga browser tidak mengirim kredensial otomatis.
+      Wajib ditinjau ulang bila suatu saat memakai cookie (mis. pola BFF).
+    -->
+    <Match>
+        <Class name="id.autochem.hacktiv8.appsec.config.SecurityConfig"/>
+        <Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/>
+    </Match>
+
+    <!--
+      SQL dinamis di JournalSearchRepository: SEMUA nilai di-bind (:param); yang di-concat hanya nama kolom/arah sort
+      hasil lookup whitelist (konstanta), bukan input user. Retest: SecurityRetestIT.sqlInjection_sortParameter_rejected (F-05).
+    -->
+    <Match>
+        <Class name="id.autochem.hacktiv8.appsec.journal.JournalSearchRepository"/>
+        <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    </Match>
+</FindBugsFilter>

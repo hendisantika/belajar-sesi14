@@ -7,7 +7,6 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -40,6 +39,9 @@ public class JournalSearchRepository {
             "status", "status",
             "createdAt", "created_at");
 
+    /** Exact match (tanpa toUpperCase/equalsIgnoreCase yang rawan transformasi Unicode). */
+    static final Map<String, String> SORT_DIRECTIONS = Map.of("asc", "ASC", "ASC", "ASC", "desc", "DESC", "DESC", "DESC");
+
     public static final int MAX_PAGE_SIZE = 100;
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -49,8 +51,8 @@ public class JournalSearchRepository {
         if (column == null) {
             throw new InvalidParameterException("Parameter sort tidak diizinkan. Pilihan: " + SORTABLE_COLUMNS.keySet());
         }
-        String direction = c.direction() == null ? "DESC" : c.direction().toUpperCase(Locale.ROOT);
-        if (!direction.equals("ASC") && !direction.equals("DESC")) {
+        String direction = SORT_DIRECTIONS.get(c.direction() == null ? "desc" : c.direction());
+        if (direction == null) {
             throw new InvalidParameterException("Parameter direction harus asc atau desc");
         }
         if (c.page() < 0 || c.size() < 1 || c.size() > MAX_PAGE_SIZE) {

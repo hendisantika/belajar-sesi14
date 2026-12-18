@@ -1,0 +1,13 @@
+# =====================================================================
+# gitleaks: aturan default + allowlist sempit.
+#   gitleaks git -v .     (riwayat commit)
+#   gitleaks dir -v .     (working tree, sebelum commit)
+# =====================================================================
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Template environment tanpa nilai rahasia (semua key sengaja kosong)"
+paths = [
+  '''^\.env\.example$''',
+]

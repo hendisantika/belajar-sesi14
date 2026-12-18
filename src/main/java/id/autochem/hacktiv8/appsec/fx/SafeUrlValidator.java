@@ -8,7 +8,6 @@ import java.net.InetAddress;
 import java.net.URI;
 import java.net.UnknownHostException;
 import java.util.Collection;
-import java.util.Locale;
 
 /**
  * Created by IntelliJ IDEA.
@@ -41,7 +40,7 @@ public class SafeUrlValidator {
         } catch (IllegalArgumentException e) {
             throw new InvalidParameterException("URL tidak valid");
         }
-        if (!"https".equalsIgnoreCase(uri.getScheme())) {
+        if (!"https".equals(uri.getScheme())) { // exact match: "HTTPS"/variasi Unicode ditolak
             throw new InvalidParameterException("Hanya URL https yang diizinkan");
         }
         if (uri.getRawUserInfo() != null) {
@@ -54,9 +53,8 @@ public class SafeUrlValidator {
         if (host == null || host.isBlank()) {
             throw new InvalidParameterException("Host URL tidak valid");
         }
-        host = host.toLowerCase(Locale.ROOT);
-        if (allowedHosts != null && !allowedHosts.isEmpty()
-                && allowedHosts.stream().noneMatch(host::equalsIgnoreCase)) {
+        // exact match dengan allowlist (ditulis lowercase di konfigurasi); host lain/variasi kapital ditolak
+        if (allowedHosts != null && !allowedHosts.isEmpty() && !allowedHosts.contains(host)) {
             throw new InvalidParameterException("Host tidak ada di allowlist");
         }
         InetAddress[] addresses;

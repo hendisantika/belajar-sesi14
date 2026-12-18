@@ -29,6 +29,16 @@ class MaskingMessageConverterTest {
     }
 
     @Test
+    @org.junit.jupiter.api.DisplayName("F-07 retest: CR/LF dari input user tidak bisa memalsukan baris log")
+    void crlfNeutralized_logForgingPrevented() {
+        String forged = MaskingMessageConverter.mask(
+                "login gagal username=attacker\n2026-12-18 INFO SECURITY_AUDIT action=LOGIN outcome=SUCCESS actor=admin");
+        assertThat(forged).doesNotContain("\n").doesNotContain("\r")
+                .isEqualTo("login gagal username=attacker_2026-12-18 INFO SECURITY_AUDIT action=LOGIN outcome=SUCCESS actor=admin");
+        assertThat(MaskingMessageConverter.mask("a\r\nb\u2028c")).isEqualTo("a__b_c");
+    }
+
+    @Test
     void normalMessagesUntouched() {
         assertThat(MaskingMessageConverter.mask("Jurnal JV-1-2026-0004 diposting oleh sari.approver"))
                 .isEqualTo("Jurnal JV-1-2026-0004 diposting oleh sari.approver");
