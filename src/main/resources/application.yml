@@ -83,9 +83,9 @@ app:
   fx:
     # A10: client hanya memilih kode sumber; URL tetap di konfigurasi server
     sources:
-      FRANKFURTER: https://api.frankfurter.app/latest?from=USD&to=IDR
+      FRANKFURTER: https://api.frankfurter.dev/v1/latest?from=USD&to=IDR
     allowed-hosts:
-      - api.frankfurter.app
+      - api.frankfurter.dev
     timeout: 3s
 
 # ---------------------------------------------------------------------
