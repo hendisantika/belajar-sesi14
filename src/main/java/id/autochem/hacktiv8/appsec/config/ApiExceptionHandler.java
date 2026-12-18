@@ -1,6 +1,7 @@
 package id.autochem.hacktiv8.appsec.config;
 
 import id.autochem.hacktiv8.appsec.common.BusinessRuleException;
+import id.autochem.hacktiv8.appsec.common.InvalidParameterException;
 import id.autochem.hacktiv8.appsec.common.ResourceNotFoundException;
 import id.autochem.hacktiv8.appsec.security.SecurityProblemHandler;
 import jakarta.servlet.http.HttpServletRequest;
@@ -59,8 +60,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    ProblemDetail badRequest(IllegalArgumentException ex) {
+    @ExceptionHandler({InvalidParameterException.class, IllegalArgumentException.class})
+    ProblemDetail badRequest(RuntimeException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
