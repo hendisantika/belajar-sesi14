@@ -1,0 +1,15 @@
+# =====================================================================
+# Pengecualian Trivy: SEMPIT (per CVE), BERALASAN, dan KEDALUWARSA otomatis (exp:).
+# Setelah tanggal exp, CI kembali gagal sehingga pengecualian wajib ditinjau ulang.
+# Dicatat di findings register sebagai F-12 (ACCEPTED_RISK), issue #11.
+#
+# busybox / busybox-binsh / ssl_client 1.37.0-r32 (Alpine 3.24, base eclipse-temurin:25-jre-alpine):
+#   Trivy DB mencatat fix di 1.37.0-r33/r35, tetapi paket itu BELUM terbit di repo alpine/v3.24/main
+#   per 18-12-2026 (apk upgrade -> r32 terbaru). Ditinjau terhadap jalur eksploitasi di aplikasi ini:
+#   - CVE-2026-124747: overflow di wget saat resume FTP. Aplikasi tidak memakai wget/FTP; HEALTHCHECK hanya
+#     wget HTTP ke 127.0.0.1 tanpa input dari luar.
+#   - CVE-2026-38754 : DoS di ash (ifsbreakup). Aplikasi tidak pernah menjalankan shell dengan input user.
+#   Mitigasi: container non-root, Dependabot memantau base image harian, apk upgrade di setiap build.
+# =====================================================================
+CVE-2026-124747 exp:2027-01-17
+CVE-2026-38754 exp:2027-01-17

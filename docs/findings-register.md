@@ -1,6 +1,6 @@
 # AppSec Findings Register: Sesi 14
 
-Register ini juga tersimpan di database (`security_finding`, seed Flyway V8 & V9) dan dapat dikelola lewat API
+Register ini juga tersimpan di database (`security_finding`, seed Flyway V8, V9 & V10) dan dapat dikelola lewat API
 `/api/v1/findings` (role SECURITY). Dokumen ini adalah snapshot per **18-12-2026**.
 
 ## Metode prioritas
@@ -29,7 +29,10 @@ Aturan rilis (`GET /api/v1/findings/release-gate`): temuan **HIGH/CRITICAL** yan
 | F-06 | Mass assignment field `status` jurnal | API3 / A01 | HIGH | MEDIUM | 6 | `POST /api/v1/journals` dengan `{"status":"POSTED"}` tersimpan POSTED tanpa approval | Tim Journal | DTO record tanpa field internal, `fail-on-unknown-properties`, status diatur domain | **RETEST_OK**: `massAssignment_statusField_rejected` → 400 |
 | F-02 | Library dengan CVE (SCA) | A06 | MEDIUM | MEDIUM | 4 | Laporan OWASP Dependency-Check | Tim Platform | Upgrade dependency, Dependabot harian, CI gagal jika CVSS ≥ 7 | **OPEN**: menunggu laporan job `sca` pertama |
 | F-07 | Log injection (CRLF) dari input user | A09 | MEDIUM | MEDIUM | 4 | FindSecBugs `CRLF_INJECTION_LOGS` (6 instance, ±30 call site) | Tim Platform | Netralisasi CR/LF terpusat di `MaskingMessageConverter` | **RETEST_OK**: `crlfNeutralized_logForgingPrevented`, [03-sast-triage.md](evidence/03-sast-triage.md) |
+| F-12 | CVE paket OS di base image Alpine | A06 | HIGH | LOW | 3 | Trivy image: 15 CVE HIGH (busybox, openssl); setelah `apk upgrade` sisa 2 CVE busybox yang fix-nya belum terbit di Alpine 3.24 | Tim Platform | `apk upgrade` di runtime stage; sisa 2 CVE di `.trivyignore` per-CVE dengan `exp:2027-01-17` + analisis keterjangkauan | **ACCEPTED_RISK** sampai 17-01-2027 (issue #11) |
+| F-10 | Supply chain CI: action tanpa pin SHA & Dependabot tanpa cooldown | A08 | MEDIUM | MEDIUM | 4 | Semgrep: 18× `github-actions-mutable-action-tag`, 4× `dependabot-missing-cooldown` | Tim Platform | Action di-pin commit SHA, image tool di-pin versi, cooldown Dependabot 7 hari | **RETEST_OK**: Semgrep 0 findings, job SAST hijau |
 | F-09 | Respons 401/403 dirakit dengan concat string | A03 (XSS) | LOW | LOW | 1 | FindSecBugs `XSS_SERVLET` di `SecurityProblemHandler` | Tim Auth | Serialisasi `ProblemDetail` via Jackson | **RETEST_OK**: SAST 0 bug, test 403 tetap lulus |
+| F-11 | Hash BCrypt password lab di seed Flyway V8 | A07 | LOW | LOW | 1 | Semgrep: 7× `detected-bcrypt-hash` | Tim Auth | Hash password lab yang dipublikasikan; migrasi yang sudah diterapkan tidak diubah; produksi via IdP | **ACCEPTED_RISK** (rule dikecualikan dengan justifikasi di workflow) |
 | F-08 | CSRF protection dimatikan (laporan SAST) | A01 | LOW | LOW | 1 | FindSecBugs `SPRING_CSRF_PROTECTION_DISABLED` (High menurut tool) | Tim Auth | False positive: API stateless Bearer token tanpa cookie; tinjau ulang bila pakai cookie/BFF | **ACCEPTED_RISK** dengan justifikasi |
 
 **Status gate rilis saat ini: DIBLOKIR oleh F-04** (HIGH, IN_PROGRESS).

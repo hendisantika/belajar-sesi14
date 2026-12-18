@@ -57,3 +57,11 @@ Dependency-Check butuh database NVD (unduhan besar, perlu `NVD_API_KEY`). Scan i
 pada pipeline `.github/workflows/devsecops.yml` (build gagal jika CVSS >= 7), dan laporannya diunggah sebagai
 artifact + SARIF. Belum ada laporan lokal yang di-commit, jadi **F-02 tetap OPEN** sampai laporan CI pertama
 direview.
+
+## 5. Run pertama GitHub Actions (issue #11)
+
+| Job | Hasil awal | Penyebab | Tindak lanjut |
+|-----|------------|----------|---------------|
+| SAST/Semgrep | 29 temuan | 18 action tanpa pin SHA, 4 Dependabot tanpa cooldown, 7 hash BCrypt seed lab | F-10 diperbaiki (pin SHA, cooldown 7 hari); F-11 ACCEPTED_RISK, rule dikecualikan dengan justifikasi |
+| SCA | gagal | Unduhan NVD tanpa `NVD_API_KEY` kena rate limit | Fallback Trivy (GitHub Advisory DB) bila secret tidak ada: 0 CVE HIGH/CRITICAL di jar dependency |
+| Trivy image | 15 CVE HIGH | Paket OS Alpine base image tertinggal | `apk upgrade` menutup 9; 2 CVE busybox (fix belum terbit di Alpine 3.24) masuk `.trivyignore` dengan exp 2027-01-17 (F-12) |

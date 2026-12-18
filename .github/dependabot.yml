@@ -1,6 +1,8 @@
 # =====================================================================
 # Dependabot (A06 Vulnerable & Outdated Components): cek update harian 05:00 WIB.
 # Setiap PR dijalankan pipeline DevSecOps (test + SAST + SCA + Trivy) sebelum di-merge.
+# cooldown: versi baru baru diusulkan 7 hari setelah dirilis, memberi waktu komunitas mendeteksi
+# rilis berbahaya (supply chain attack) sebelum masuk ke repository ini.
 # =====================================================================
 version: 2
 updates:
@@ -10,6 +12,8 @@ updates:
       interval: "daily"
       time: "05:00"
       timezone: "Asia/Jakarta"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     labels: [ "dependencies", "java" ]
     commit-message:
@@ -30,6 +34,8 @@ updates:
       interval: "daily"
       time: "05:00"
       timezone: "Asia/Jakarta"
+    cooldown:
+      default-days: 7
     labels: [ "dependencies", "github_actions" ]
     commit-message:
       prefix: "ci"
@@ -44,6 +50,8 @@ updates:
       interval: "daily"
       time: "05:00"
       timezone: "Asia/Jakarta"
+    cooldown:
+      default-days: 7
     labels: [ "dependencies", "docker" ]
     commit-message:
       prefix: "build"
@@ -59,6 +67,8 @@ updates:
       interval: "daily"
       time: "05:00"
       timezone: "Asia/Jakarta"
+    cooldown:
+      default-days: 7
     labels: [ "dependencies", "docker" ]
     commit-message:
       prefix: "build"

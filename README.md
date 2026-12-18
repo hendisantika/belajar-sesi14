@@ -1,5 +1,7 @@
 # belajar-sesi14
 
+[![DevSecOps](https://github.com/hendisantika/belajar-sesi14/actions/workflows/devsecops.yml/badge.svg)](https://github.com/hendisantika/belajar-sesi14/actions/workflows/devsecops.yml)
+
 **Sesi 14: Application Security, Pen Testing & Financial Data Protection**
 (Enterprise Java & Spring Boot Engineering, Modul 04)
 
@@ -97,6 +99,14 @@ docker build -t accounting-appsec-service:dev .                      # image non
 
 Pipeline lengkap ada di [`.github/workflows/devsecops.yml`](.github/workflows/devsecops.yml): build & test, SAST
 (FindSecBugs + Semgrep), SCA, gitleaks, serta Trivy image & config. Hasil SARIF diunggah ke GitHub Code Scanning.
+
+- **Jadwal**: pipeline berjalan setiap hari **05:00 Asia/Jakarta** (cron `0 22 * * *` UTC), dan Dependabot
+  (Maven, GitHub Actions, Docker, docker-compose) mengecek update setiap hari 05:00 Asia/Jakarta dengan cooldown 7 hari.
+- **SCA**: jika secret repository `NVD_API_KEY` diisi, job memakai OWASP Dependency-Check; tanpa key, job memakai
+  Trivy (GitHub Advisory DB) atas semua jar dependency.
+- **Supply chain**: semua action di-pin ke commit SHA, image tool (Semgrep, gitleaks) di-pin versi.
+- **Pengecualian scanner** selalu sempit dan tercatat di findings register: `config/spotbugs-security-exclude.xml`,
+  `.gitleaks.toml`, `.trivyignore` (dengan tanggal kedaluwarsa).
 
 ## Checklist secure coding Spring Boot
 

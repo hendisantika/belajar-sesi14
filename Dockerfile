@@ -17,7 +17,9 @@ FROM eclipse-temurin:25-jre-alpine AS runtime
 LABEL org.opencontainers.image.title="accounting-appsec-service" \
       org.opencontainers.image.source="https://github.com/hendisantika/belajar-sesi14"
 WORKDIR /app
-RUN addgroup -S app && adduser -S app -G app
+# Patch paket OS (busybox, openssl, ...) yang tertinggal di base image: Trivy menemukan 15 CVE HIGH yang sudah
+# ada perbaikannya (issue #11). Base image tetap dipantau Dependabot.
+RUN apk upgrade --no-cache && addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /src/target/extracted/dependencies/ ./
 COPY --from=build --chown=app:app /src/target/extracted/spring-boot-loader/ ./
 COPY --from=build --chown=app:app /src/target/extracted/snapshot-dependencies/ ./
