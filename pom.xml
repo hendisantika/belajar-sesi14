@@ -21,7 +21,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <springdoc.version>3.3.0</springdoc.version>
+        <springdoc.version>3.3.1</springdoc.version>
         <spotbugs-plugin.version>4.10.5.0</spotbugs-plugin.version>
         <findsecbugs.version>1.14.0</findsecbugs.version>
         <dependency-check.version>13.1.0</dependency-check.version>
